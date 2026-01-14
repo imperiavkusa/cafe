@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Империя вкуса — Электронное меню</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Inter:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #061a14;
+            --accent-gold: #c5a059;
+            --text-gold: #e5c185;
+            --card-green: #0a251e;
+        }
+        body { background-color: var(--bg-dark); color: #e5e7eb; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; margin: 0; }
+        .serif { font-family: 'Cormorant Garamond', serif; }
+        .gold-shine { background: linear-gradient(135deg, #c5a059 0%, #f3d9a2 50%, #c5a059 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        #splash-screen { position: fixed; inset: 0; background: var(--bg-dark); z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 1s ease-out, visibility 1s; }
+        .loader-logo { width: 120px; opacity: 0; transform: scale(0.8); animation: logoIn 2s ease-out forwards; }
+        @keyframes logoIn { to { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 20px rgba(197,160,89,0.4)); } }
+        
+        #landing-page { display: none; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(to bottom, rgba(6,26,20,0.85), var(--bg-dark)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80'); background-size: cover; background-position: center; }
+        .btn-view-menu { padding: 1.2rem 3rem; border: 1px solid var(--accent-gold); background: rgba(10, 37, 30, 0.4); backdrop-filter: blur(8px); border-radius: 2px; transition: all 0.4s; }
+        
+        #main-menu { display: none; }
+        .imperial-border { position: relative; padding: 1.2rem; border: 1px solid rgba(197, 160, 89, 0.15); background: var(--card-green); border-radius: 4px; height: 100%; display: flex; flex-direction: column; }
+        
+        .category-btn { position: relative; white-space: nowrap; padding-bottom: 6px; opacity: 0.6; transition: opacity 0.3s; }
+        .category-btn.active { opacity: 1; color: var(--text-gold); border-bottom: 2px solid var(--accent-gold); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .reveal { animation: fadeIn 0.6s cubic-bezier(0.2, 1, 0.3, 1) forwards; }
+        
+        #size-picker, #cart-modal, #promo-banner { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:3000; align-items:center; justify-content:center; padding:20px; backdrop-filter: blur(5px); }
+        
+        .cart-badge { position: fixed; bottom: 20px; right: 20px; background: var(--accent-gold); color: black; padding: 12px 24px; border-radius: 50px; font-weight: bold; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 2000; cursor: pointer; display: none; align-items: center; gap: 10px; transition: transform 0.2s; }
+        
+        .back-btn { display: flex; align-items: center; gap: 4px; color: var(--accent-gold); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <img src="https://raw.githubusercontent.com/Suno2035/Zzo/main/ChatGPT-Image-10-%D1%8F%D0%BD%D0%B2.-2026-%D0%B3._-12_11_09.webp" class="loader-logo">
+        <h2 class="serif text-2xl gold-shine mt-4 uppercase tracking-widest">Империя Вкуса</h2>
+    </div>
+
+    <!-- Всплывающее предложение (Торты) -->
+    <div id="promo-banner">
+        <div style="background:var(--card-green); border:1px solid var(--accent-gold); width:100%; max-width:380px; padding:2rem; border-radius:12px; text-align: center;" class="relative">
+            <button onclick="closeBanner()" class="absolute top-2 right-4 text-white/50 text-2xl">&times;</button>
+            <div class="serif text-sm gold-shine mb-1 uppercase tracking-widest">Эксклюзив</div>
+            <div class="serif text-3xl gold-shine mb-3">Торты на заказ</div>
+            <p class="text-xs text-white/70 mb-5 uppercase tracking-widest font-light leading-relaxed">Воплотим в жизнь любой ваш каприз: торты любой сложности для вашего торжества</p>
+            <div class="w-full h-48 bg-cover bg-center rounded-lg mb-5 border border-white/10" style="background-image: url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80')"></div>
+            <a href="tel:89279740171" class="block w-full bg-[#c5a059] text-black py-4 rounded-lg uppercase font-bold text-xs tracking-widest">Заказать шедевр</a>
+        </div>
+    </div>
+
+    <div id="landing-page" class="px-6">
+        <img src="https://raw.githubusercontent.com/Suno2035/Zzo/main/ChatGPT-Image-10-%D1%8F%D0%BD%D0%B2.-2026-%D0%B3._-12_11_09.webp" class="w-32 h-32 mb-8 mx-auto">
+        <h1 class="serif text-5xl gold-shine mb-4 uppercase tracking-widest text-center">Империя Вкуса</h1>
+        
+        <div class="text-white/60 text-[10px] mb-6 uppercase tracking-[0.2em] leading-relaxed">
+            п. Зубова Поляна, район Красный Октябрь <br>
+            ул. Калинина, 10
+        </div>
+
+        <div class="space-y-3 mb-8">
+            <a href="tel:89026690773" class="block">
+                <div class="text-[11px] gold-shine uppercase tracking-widest font-bold">8 (902) 669-07-73</div>
+                <div class="text-[9px] text-white/40 uppercase">Карине Вруйревна</div>
+            </a>
+            <a href="tel:89279740171" class="block">
+                <div class="text-[11px] gold-shine uppercase tracking-widest font-bold">8 (927) 974-01-71</div>
+                <div class="text-[9px] text-white/40 uppercase">Марине Сааковна</div>
+            </a>
+        </div>
+
+        <button onclick="showMenu()" class="btn-view-menu uppercase text-[11px] tracking-[0.4em] text-[#e5c185] font-semibold">Открыть меню</button>
+    </div>
+
+    <div id="main-menu">
+        <header class="bg-[#061a14]/98 backdrop-blur-xl sticky top-0 z-50 border-b border-white/5">
+            <div class="px-5 py-4 flex items-center justify-between">
+                <button onclick="goBack()" class="back-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Назад
+                </button>
+                <span class="serif text-xl gold-shine uppercase tracking-widest">Империя Вкуса</span>
+                <img src="https://raw.githubusercontent.com/Suno2035/Zzo/main/ChatGPT-Image-10-%D1%8F%D0%BD%D0%B2.-2026-%D0%B3._-12_11_09.webp" class="w-10 h-10">
+            </div>
+            <nav class="flex overflow-x-auto no-scrollbar px-5 pb-3 space-x-6 text-[10px] uppercase tracking-widest font-bold">
+                <button onclick="filter('all', event)" class="category-btn active">Всё</button>
+                <button onclick="filter('pizza', event)" class="category-btn">Пицца</button>
+                <button onclick="filter('grill', event)" class="category-btn">Шашлыки</button>
+                <button onclick="filter('hotdog', event)" class="category-btn">Хот-доги</button>
+                <button onclick="filter('slice', event)" class="category-btn">Нарезка</button>
+                <button onclick="filter('salad', event)" class="category-btn">Салаты</button>
+                <button onclick="filter('pasta', event)" class="category-btn">Паста</button>
+                <button onclick="filter('hot', event)" class="category-btn">Горячее</button>
+                <button onclick="filter('side', event)" class="category-btn">Гарниры</button>
+                <button onclick="filter('tart', event)" class="category-btn">Тарталетки</button>
+                <button onclick="filter('dessert', event)" class="category-btn">Торты и Десерты</button>
+            </nav>
+        </header>
+
+        <main class="max-w-screen-lg mx-auto px-4 py-8 mb-32">
+            <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            
+            <div class="mt-12 text-center text-white/20 text-[10px] uppercase tracking-widest">
+                Зубова Поляна, Красный Октябрь, ул. Калинина, 10 <br>
+                Империя Вкуса © 2026
+            </div>
+        </main>
+    </div>
+
+    <div id="cart-btn" class="cart-badge" onclick="toggleCart(true)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <span id="cart-total-price">0 ₽</span>
+    </div>
+
+    <div id="size-picker">
+        <div style="background:var(--card-green); border:1px solid var(--accent-gold); width:100%; max-width:360px; padding:2rem; border-radius:12px;">
+            <h2 id="picker-title" class="serif text-2xl mb-2 gold-shine">Размер пиццы</h2>
+            <div class="space-y-3 mt-4">
+                <button id="btn-40" class="w-full border border-[#c5a059]/30 p-4 flex justify-between rounded-lg items-center hover:bg-white/5 transition-colors">
+                    <span>40 см</span> <span id="price-40" class="gold-shine font-bold text-lg"></span>
+                </button>
+                <button id="btn-25" class="w-full border border-[#c5a059]/30 p-4 flex justify-between rounded-lg items-center hover:bg-white/5 transition-colors">
+                    <span>25 см</span> <span id="price-25" class="gold-shine font-bold text-lg"></span>
+                </button>
+            </div>
+            <button onclick="closePicker()" class="mt-6 w-full bg-white/5 text-white/50 py-3 rounded-lg uppercase font-bold text-xs tracking-widest">Отмена</button>
+        </div>
+    </div>
+
+    <div id="cart-modal">
+        <div style="background:var(--card-green); border:1px solid var(--accent-gold); width:100%; max-width:450px; max-height: 85vh; overflow-y: auto; padding:1.5rem; border-radius:12px;">
+            <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                <h2 class="serif text-2xl gold-shine">Корзина</h2>
+                <button onclick="toggleCart(false)" class="text-white/40"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            </div>
+            <div id="cart-items" class="space-y-4 mb-6"></div>
+            <div class="border-t border-white/10 pt-4 space-y-4">
+                <div class="flex justify-between text-xl font-bold"><span>Итого:</span><span id="modal-total-price" class="gold-shine">0 ₽</span></div>
+                <button onclick="sendOrder()" class="w-full bg-[#0088cc] text-white py-4 rounded-lg uppercase font-bold tracking-widest flex justify-center items-center gap-2">
+                    Заказать через Telegram
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONTACT_PHONE = "89279740171"; 
+        let cart = [];
+
+        const MENU = [
+            // ПИЦЦЫ
+            { type: 'pizza', title: 'Цыпленок с песто', desc: 'филе, ветчина, помидоры, сыр, соус', prices: { 40: 1095, 25: 499 } },
+            { type: 'pizza', title: 'Венеция', desc: 'филе, сыр, укроп, соус империя', prices: { 40: 1010, 25: 499 } },
+            { type: 'pizza', title: 'Альтоно', desc: 'сервелат, ветчина, сыр, укроп, соус', prices: { 40: 1019, 25: 495 } },
+            { type: 'pizza', title: 'Ассорти', desc: 'сервелат, помидоры, шампиньоны, сыр, укроп, соус', prices: { 40: 1055, 25: 485 } },
+            { type: 'pizza', title: 'Маргарита', desc: 'сыр, помидоры, орегано, соус империя', prices: { 40: 1019, 25: 479 } },
+            { type: 'pizza', title: 'Грибная с ветчиной', desc: 'шампиньоны, ветчина, сыр, соус империя', prices: { 40: 1055, 25: 485 } },
+            { type: 'pizza', title: 'Империя', desc: 'сервелат, ветчина, помидоры, шампиньоны, сыр, соус империя', prices: { 40: 1055, 25: 565 } },
+            { type: 'pizza', title: 'Капричоза', desc: 'ветчина, шампиньоны, огурцы конс., маслины, орегано, сыр, соус', prices: { 40: 930, 25: 479 } },
+            { type: 'pizza', title: 'Сливочная с курицей', desc: 'филе, сыр, орегано, соус', prices: { 40: 750, 25: 345 } },
+            { type: 'pizza', title: 'Пицца с креветками', desc: 'креветки, помидоры, сыр, кунжут, соус', prices: { 40: 1095, 25: 565 } },
+            { type: 'pizza', title: 'Пепперони', desc: 'пепперони, сыр, соус империя', prices: { 40: 1055, 25: 485 } },
+            { type: 'pizza', title: 'Баварская', desc: 'ветчина, сервелат, красный лук, сыр, соус, хрустящий лук', prices: { 40: 1019, 25: 489 } },
+            { type: 'pizza', title: 'Барбекю с халапенью', desc: 'буженина, ветчина, бекон, сыр, перец Халапенью, соус Барбекю', prices: { 40: 980, 25: 509 } },
+            { type: 'pizza', title: 'Мясной пир', desc: 'ветчина, сервелат, бекон, пепперони, сыр, маслины', prices: { 40: 1085, 25: 500 } },
+            { type: 'pizza', title: 'Пять сыров', desc: 'брынза, пармезан, дор блю, моцарелла, чеддер, соус', prices: { 40: 958, 25: 479 } },
+            { type: 'pizza', title: 'Европа', desc: 'буженина, ветчина, филе, сервелат, перец, сыр, соус', prices: { 40: 1160, 25: 580 } },
+            { type: 'pizza', title: 'Сырный цыпленок', desc: 'филе, дор блю, чеддер, моцарелла, соус', prices: { 40: 1018, 25: 509 } },
+            { type: 'pizza', title: 'Пицца Чизбургер', desc: 'фарш, хрустящий лук, помидоры, сыр, огурцы, красный лук', prices: { 40: 995, 25: 499 } },
+            { type: 'pizza', title: 'Пицца Чикен Барбекю', desc: 'филе, сыр, перец, бекон, орегано, соус Барбекю', prices: { 40: 998, 25: 499 } },
+
+            // ШАШЛЫКИ
+            { type: 'grill', title: 'Шашлык на ребре', weight: '200гр.', desc: 'св. мясо на ребре (2 куска), специи, лук, зелень', price: 550 },
+            { type: 'grill', title: 'Шашлык из мякоти', weight: '350гр.', desc: 'св. мясо шейка (5 кусков), специи, лук, зелень', price: 450 },
+            { type: 'grill', title: 'Шашлык из баранины', weight: '400гр.', desc: 'мясо баранина (3 ребра), специи, лук, зелень', price: 650 },
+            { type: 'grill', title: 'Люля Кябаб', weight: '200гр.', desc: 'мясо куриное, лук, специи, 1 шт. в лаваше', price: 350 },
+            { type: 'grill', title: 'Рыба толстолобик или Карп', weight: '3-4 кг', desc: '1 шт., запеченная целиком', price: 2000 },
+
+            // ХОТ-ДОГИ
+            { type: 'hotdog', title: 'ТЕХАС ЧИЛИ', desc: 'БУЛОЧКА, СОСИСКА, ГОРЧИЦА, СОУС ТЕХАС, СЫР ЧЕДДЕР, ЛУК, ХАЛАПЕНЬО', price: 180 },
+            { type: 'hotdog', title: 'КАРТОФЕЛЬ ПАН', desc: 'БУЛОЧКА, СОСИСКА, СЫР ЧЕДДЕР, КАРТОФЕЛЬ ПАН, СОУС BBQ', price: 150 },
+            { type: 'hotdog', title: 'ИТАЛЬЯНСКИЙ', desc: 'БУЛОЧКА, СОСИСКА, СЫР, ТОМАТЫ, ГУАКАМОЛЕ, СВЕЖИЙ БАЗИЛИК', price: 160 },
+            { type: 'hotdog', title: 'СИЭТЛ', desc: 'БУЛОЧКА, СОСИСКА, ЗЕЛЕНЫЙ ЛУК, САЛАТ КОУЛ СЛОУ, ЖАРЕНОЕ ЯЙЦО', price: 150 },
+            { type: 'hotdog', title: 'ЛОС-АНДЖЕЛЕС', desc: 'БУЛОЧКА, СОСИСКА, ПОМИДОРЫ, СЫР, КАРТОФЕЛЬ ПАН, ХАЛАПЕНЬО', price: 180 },
+            { type: 'hotdog', title: 'МЕКСИКА', desc: 'БУЛОЧКА, СОСИСКА, СОУС, ГУАКАМОЛЕ, ОСТРЫЙ ХАЛАПЕНЬО, ЧИПСЫ', price: 180 },
+
+            // НАРЕЗКА
+            { type: 'slice', title: 'Ассорти мясная', weight: '250гр.', desc: 'колбаса с/к, грудинка, рулет куриный', price: 850 },
+            { type: 'slice', title: 'Ассорти с сыром', weight: '300гр.', desc: 'брынза, сыр российский, косичка', price: 680 },
+            { type: 'slice', title: 'Ассорти по-Армянски', weight: '350гр.', desc: 'Помидор, огурец, перец, сыр Армянский, лук, зелень', price: 470 },
+            { type: 'slice', title: 'Ассорти рыбное', weight: '300гр.', desc: 'семга, форель', price: 950 },
+            { type: 'slice', title: 'Маслины, оливки, лимон', price: 320 },
+
+            // САЛАТЫ
+            { type: 'salad', title: 'Винегрет овощной', weight: '200 гр.', desc: 'картофель, свекла, морковь, огурцы, лук, горошек, петрушка, масло', price: 200 },
+            { type: 'salad', title: 'Витаминный', weight: '200 гр.', desc: 'капуста, морковь, зелень, яблоки, перец, масло', price: 210 },
+            { type: 'salad', title: 'Греческий', weight: '200 гр.', desc: 'помидоры, огурцы, пек. капуста, перец, лук, маслины, сыр, масло', price: 230 },
+            { type: 'salad', title: 'Из свежих овощей', weight: '200 гр.', desc: 'помидоры, огурцы, лук, зелень, масло', price: 200 },
+            { type: 'salad', title: 'С креветками, авокадо и черри', weight: '200 гр.', desc: 'авокадо, креветки, рис, черри, пек. капуста, масло', price: 380 },
+            { type: 'salad', title: 'Со стручковой фасолью', weight: '200 гр.', desc: 'фасоль, тунец, черри, салат, лук, масло', price: 355 },
+            { type: 'salad', title: 'Грибной с курицей', weight: '200 гр.', desc: 'опята, курица, пек. капуста, огурцы сол., помидоры, лук, майонез', price: 370 },
+            { type: 'salad', title: 'Цезарь с цыпленком', weight: '200 гр.', desc: 'филе, пек. капуста, помидоры, сухарики, черри, майонез', price: 240 },
+            { type: 'salad', title: 'Цезарь с креветками', weight: '200 гр.', desc: 'креветки, пек. капуста, помидоры, сухарики, черри, майонез', price: 280 },
+            { type: 'salad', title: 'Итальянский дворик', weight: '200 гр.', desc: 'шампиньоны св., баклажаны, перец, сыр, огурцы конс., филе, орехи, майонез', price: 320 },
+            { type: 'salad', title: 'Из вареной колбасы и шампиньонов', weight: '200 гр.', desc: 'колбаса, шампиньоны конс., горошек, морковь, зел. салат, сыр, майонез', price: 250 },
+            { type: 'salad', title: 'Из куриного филе с кукурузой', weight: '200 гр.', desc: 'филе, кукуруза, лук, помидоры, перец, зеленый салат, майонез', price: 220 },
+            { type: 'salad', title: 'Европа', weight: '200 гр.', desc: 'сыр, ветчина, перец, помидоры, рис, зелень, маслины, майонез', price: 245 },
+            { type: 'salad', title: 'Империя', weight: '200 гр.', desc: 'говядина, черри, яйца, шампиньоны, гр. орех, перец, майонез, гранат', price: 380 },
+
+            // ПАСТА
+            { type: 'pasta', title: 'С креветками и томатами', weight: '250г', desc: 'креветки, макароны, сыр, томат, соус майонез', price: 345 },
+            { type: 'pasta', title: 'С креветками и песто', weight: '230г', desc: 'креветки, макароны, сыр, соус империя, соус песто', price: 345 },
+            { type: 'pasta', title: 'С соусом песто', weight: '250г', desc: 'филе, макароны, сыр, соус песто с базиликом', price: 315 },
+            { type: 'pasta', title: 'Болоньезе', weight: '300г', desc: 'фарш куриный с луком, макароны, соус империя', price: 315 },
+
+            // ГАРНИРЫ
+            { type: 'side', title: 'Картофель по-деревенски', weight: '200г', price: 245 },
+            { type: 'side', title: 'Картофель фри', weight: '200г', price: 245 },
+            { type: 'side', title: 'Наггетсы 9 шт.', price: 199 },
+            { type: 'side', title: 'Наггетсы 15 шт.', price: 295 },
+            { type: 'side', title: 'Куриные крылышки 3шт.', price: 285 },
+            { type: 'side', title: 'Куриные ножки 4шт.', price: 320 },
+
+            // ГОРЯЧЕЕ
+            { type: 'hot', title: 'Карп запеченный', price: 2000 },
+            { type: 'hot', title: 'Курица гриль', price: 650 },
+            { type: 'hot', title: 'Шаурма', price: 280 },
+            { type: 'hot', title: 'Долма 5шт.', price: 350 },
+            { type: 'hot', title: 'Голубцы 4шт.', price: 350 },
+
+            // ТАРТАЛЕТКИ
+            { type: 'tart', title: 'С салями 5шт.', isOrderOnly: true, price: 250 },
+            { type: 'tart', title: 'Греческий 5шт.', isOrderOnly: true, price: 320 },
+            { type: 'tart', title: 'С креветками 5шт.', isOrderOnly: true, price: 325 },
+            { type: 'tart', title: 'Цезарь 5шт.', isOrderOnly: true, price: 209 },
+            { type: 'tart', title: 'С крабовыми палочками 5шт.', isOrderOnly: true, price: 230 },
+            { type: 'tart', title: 'С семгой 5шт.', isOrderOnly: true, price: 345 },
+            { type: 'tart', title: 'С икрой 5шт.', isOrderOnly: true, price: 485 },
+
+            // ТОРТЫ И ДЕСЕРТЫ
+            { type: 'dessert', title: 'Торт любой сложности', isCake: true, desc: 'Индивидуальный дизайн и начинка для вашего праздника. Изготовление любой сложности по вашему эскизу.', price: 1500 },
+            { type: 'dessert', title: 'Блинчики со сгущенкой', weight: '3шт.', price: 150 },
+            { type: 'dessert', title: 'Блинчики с творогом', weight: '3шт.', price: 150 },
+            { type: 'dessert', title: 'Блинчики с мясом', weight: '3шт.', price: 240 },
+            { type: 'dessert', title: 'Вафли Гонконгские', price: 250 },
+            { type: 'dessert', title: 'Вафли Бельгийские', price: 250 },
+            { type: 'dessert', title: 'Пахлава Армянская 1ку.', price: 120 },
+            { type: 'dessert', title: 'Гата Армянская 1шт.', price: 95 },
+            { type: 'dessert', title: 'Слойка 1шт.', price: 85 }
+        ];
+
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = MENU.map(item => {
+                const isPizza = item.type === 'pizza';
+                const orderOnlyLabel = item.isOrderOnly ? `<span class="bg-red-500/20 text-red-400 text-[9px] px-2 py-0.5 rounded ml-2 uppercase tracking-tighter">Только на заказ</span>` : '';
+                const cakeLabel = item.isCake ? `<span class="bg-amber-500/20 text-amber-400 text-[9px] px-2 py-0.5 rounded ml-2 uppercase tracking-tighter">На заказ</span>` : '';
+                
+                return `
+                    <div class="menu-card imperial-border reveal" data-type="${item.type}">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="serif text-xl font-semibold text-white/90">
+                                ${item.title} ${item.weight ? `<span class="text-[10px] opacity-40 ml-1 italic">${item.weight}</span>` : ''}
+                                ${orderOnlyLabel}
+                                ${cakeLabel}
+                            </h3>
+                            ${(!isPizza) ? `<span class="serif gold-shine text-lg font-bold">${item.price} ₽</span>` : ''}
+                        </div>
+                        <p class="text-[11px] text-white/50 mb-4 grow leading-relaxed">${item.desc || ''}</p>
+                        <div class="flex items-center justify-between mt-auto pt-3 border-t border-white/5">
+                            ${isPizza ? `
+                                <div class="text-[9px] uppercase tracking-tighter">от <span class="gold-shine font-bold">${item.prices[25]} ₽</span></div>
+                                <button onclick="openPizzaPicker('${item.title}')" class="bg-[#c5a059]/10 border border-[#c5a059]/40 text-[#e5c185] px-4 py-2 rounded text-[9px] uppercase font-bold">Выбрать</button>
+                            ` : (item.isCake || item.isOrderOnly) ? `
+                                <a href="tel:${CONTACT_PHONE}" class="bg-[#c5a059] text-black px-4 py-2 rounded text-[9px] uppercase font-bold flex items-center gap-1">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                                    Позвонить
+                                </a>
+                                <span class="text-[9px] text-white/30 italic uppercase">В корзину нельзя</span>
+                            ` : `
+                                <span></span>
+                                <button onclick="addToCart('${item.title}', ${item.price})" class="bg-[#c5a059] text-black px-4 py-2 rounded text-[9px] uppercase font-bold">В корзину</button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addToCart(title, price, size = '') {
+            const id = title + size;
+            const existing = cart.find(i => i.id === id);
+            if (existing) { existing.count++; } else { cart.push({ id, title, price, size, count: 1 }); }
+            updateCartUI();
+        }
+
+        function changeCount(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) { item.count += delta; if (item.count <= 0) cart = cart.filter(i => i.id !== id); }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const total = cart.reduce((sum, i) => sum + (i.price * i.count), 0);
+            document.getElementById('cart-total-price').innerText = total + ' ₽';
+            document.getElementById('modal-total-price').innerText = total + ' ₽';
+            document.getElementById('cart-btn').style.display = cart.length > 0 ? 'flex' : 'none';
+            const container = document.getElementById('cart-items');
+            container.innerHTML = cart.map(i => `
+                <div class="flex justify-between items-center border-b border-white/5 pb-3">
+                    <div>
+                        <div class="text-sm font-bold">${i.title}</div>
+                        <div class="text-[10px] opacity-50">${i.size || ''}</div>
+                        <div class="gold-shine text-xs font-bold">${i.price * i.count} ₽</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="changeCount('${i.id}', -1)" class="w-7 h-7 border border-white/20 rounded">-</button>
+                        <span class="font-bold">${i.count}</span>
+                        <button onclick="changeCount('${i.id}', 1)" class="w-7 h-7 border border-white/20 rounded">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function sendOrder() {
+            let message = `🔔 НОВЫЙ ЗАКАЗ — ИМПЕРИЯ ВКУСА\n\n`;
+            cart.forEach(i => { message += `▪️ ${i.title} ${i.size ? `(${i.size})` : ''}\n   ${i.count} шт. — ${i.price * i.count} ₽\n`; });
+            const total = cart.reduce((s, i) => s + (i.price * i.count), 0);
+            message += `\n💰 ИТОГО: ${total} ₽\n\nНапишите ваш адрес для доставки.`;
+            window.open(`https://t.me/+${CONTACT_PHONE}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function openPizzaPicker(title) {
+            const p = MENU.find(m => m.title === title);
+            document.getElementById('picker-title').innerText = p.title;
+            document.getElementById('price-40').innerText = p.prices[40] + ' ₽';
+            document.getElementById('price-25').innerText = p.prices[25] + ' ₽';
+            document.getElementById('btn-40').onclick = () => { addToCart(p.title, p.prices[40], '40 см'); closePicker(); };
+            document.getElementById('btn-25').onclick = () => { addToCart(p.title, p.prices[25], '25 см'); closePicker(); };
+            document.getElementById('size-picker').style.display = 'flex';
+        }
+
+        function toggleCart(s) { document.getElementById('cart-modal').style.display = s ? 'flex' : 'none'; }
+        function closePicker() { document.getElementById('size-picker').style.display = 'none'; }
+        
+        function showMenu() { 
+            document.getElementById('landing-page').style.display = 'none'; 
+            document.getElementById('main-menu').style.display = 'block'; 
+            renderMenu(); 
+            // Показываем баннер с предложением тортов при первом переходе в меню
+            setTimeout(() => {
+                document.getElementById('promo-banner').style.display = 'flex';
+            }, 500);
+        }
+
+        function goBack() {
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('landing-page').style.display = 'flex';
+            window.scrollTo(0, 0);
+        }
+        
+        function closeBanner() {
+            document.getElementById('promo-banner').style.display = 'none';
+        }
+
+        function filter(cat, e) {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            if(e) e.target.classList.add('active');
+            document.querySelectorAll('.menu-card').forEach(card => {
+                card.style.display = (cat === 'all' || card.dataset.type === cat) ? 'flex' : 'none';
+            });
+            window.scrollTo(0, 0);
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => { 
+                    splash.style.display = 'none'; 
+                    document.getElementById('landing-page').style.display = 'flex'; 
+                }, 1000);
+            }, 1500);
+        };
+    </script>
+</body>
+</html>
